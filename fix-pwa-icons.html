@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA İkon Oluşturucu - MiniPlan</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        .instructions {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .instructions h2 {
+            margin-top: 0;
+            color: #fff;
+        }
+        
+        .instructions ol {
+            line-height: 1.8;
+        }
+        
+        .create-btn {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            margin: 20px auto;
+            padding: 15px 30px;
+            font-size: 18px;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .create-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .icon-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .icon-item h3 {
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        
+        .icon-item canvas {
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        
+        .download-btn {
+            background: linear-gradient(45deg, #4caf50, #45a049);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .status {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 PWA İkon Oluşturucu</h1>
+        
+        <div class="instructions">
+            <h2>📋 PWA Builder İçin Gerekli İkonlar</h2>
+            <ol>
+                <li>Aşağıdaki "Tüm İkonları Oluştur" butonuna tıklayın</li>
+                <li>Her ikon için "İndir" butonuna tıklayarak dosyaları kaydedin</li>
+                <li>İndirilen dosyaları <code>icons/</code> klasörüne kopyalayın</li>
+                <li>PWA Builder'da tekrar test edin</li>
+            </ol>
+        </div>
+        
+        <button class="create-btn" onclick="createAllIcons()">🎨 Tüm PWA İkonlarını Oluştur</button>
+        
+        <div id="status" class="status" style="display: none;">
+            İkonlar oluşturuluyor...
+        </div>
+        
+        <div id="iconGrid" class="icon-grid">
+            <!-- İkonlar buraya gelecek -->
+        </div>
+    </div>
+
+    <script>
+        const iconSizes = [
+            { size: 72, name: '72x72' },
+            { size: 96, name: '96x96' },
+            { size: 128, name: '128x128' },
+            { size: 144, name: '144x144' },
+            { size: 152, name: '152x152' },
+            { size: 192, name: '192x192' },
+            { size: 384, name: '384x384' },
+            { size: 512, name: '512x512' }
+        ];
+        
+        function createAllIcons() {
+            const status = document.getElementById('status');
+            const grid = document.getElementById('iconGrid');
+            
+            status.style.display = 'block';
+            status.textContent = 'İkonlar oluşturuluyor...';
+            grid.innerHTML = '';
+            
+            setTimeout(() => {
+                iconSizes.forEach(iconInfo => {
+                    // Normal icon
+                    createIcon(iconInfo.size, iconInfo.size, false, `icon-${iconInfo.name}.png`);
+                    // Maskable icon
+                    createIcon(iconInfo.size, iconInfo.size, true, `icon-${iconInfo.name}-maskable.png`);
+                });
+                
+                status.textContent = '✅ Tüm ikonlar oluşturuldu! Şimdi indirin.';
+            }, 100);
+        }
+        
+        function createIcon(width, height, isMaskable, filename) {
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            
+            // Gradient background
+            const gradient = ctx.createLinearGradient(0, 0, width, height);
+            gradient.addColorStop(0, '#2196F3');
+            gradient.addColorStop(1, '#1976D2');
+            
+            // Background
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+            
+            if (isMaskable) {
+                // Maskable icon için safe area (9/10 of the canvas)
+                const safeArea = width * 0.9;
+                const offset = (width - safeArea) / 2;
+                
+                // Safe area background
+                ctx.fillStyle = '#1565C0';
+                ctx.fillRect(offset, offset, safeArea, safeArea);
+            }
+            
+            // Ana icon tasarımı
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const iconSize = isMaskable ? width * 0.6 : width * 0.7;
+            
+            // Checkmark icon
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = Math.max(iconSize * 0.08, 2);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            // Checkmark çizimi
+            const startX = centerX - iconSize * 0.3;
+            const startY = centerY;
+            const midX = centerX - iconSize * 0.1;
+            const midY = centerY + iconSize * 0.2;
+            const endX = centerX + iconSize * 0.3;
+            const endY = centerY - iconSize * 0.2;
+            
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.lineTo(midX, midY);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+            
+            // Circle outline
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = Math.max(iconSize * 0.05, 1);
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, iconSize * 0.4, 0, 2 * Math.PI);
+            ctx.stroke();
+            
+            // Icon container
+            const iconDiv = document.createElement('div');
+            iconDiv.className = 'icon-item';
+            
+            const title = document.createElement('h3');
+            title.textContent = filename;
+            
+            const downloadBtn = document.createElement('button');
+            downloadBtn.className = 'download-btn';
+            downloadBtn.textContent = `📥 İndir`;
+            downloadBtn.onclick = () => downloadCanvas(canvas, filename);
+            
+            iconDiv.appendChild(title);
+            iconDiv.appendChild(canvas);
+            iconDiv.appendChild(downloadBtn);
+            
+            document.getElementById('iconGrid').appendChild(iconDiv);
+        }
+        
+        function downloadCanvas(canvas, filename) {
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+    </script>
+</body>
+</html> 
